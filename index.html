@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>АвтоАксессуары — Журнал продаж</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F4F6FA;
+    --surface: #FFFFFF;
+    --surface2: #F0F3F8;
+    --blue: #2563EB;
+    --blue-light: #EFF6FF;
+    --blue-dark: #1D4ED8;
+    --green: #059669;
+    --green-light: #ECFDF5;
+    --amber: #D97706;
+    --amber-light: #FFFBEB;
+    --red: #DC2626;
+    --red-light: #FEF2F2;
+    --text: #111827;
+    --text2: #6B7280;
+    --text3: #9CA3AF;
+    --border: #E5E7EB;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,.1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  .app { max-width: 430px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* TOPBAR */
+  .topbar { background: var(--blue); color: #fff; padding: 16px 16px 12px; display: flex; align-items: center; justify-content: space-between; }
+  .topbar-title { font-size: 17px; font-weight: 700; letter-spacing: -.3px; }
+  .topbar-sub { font-size: 12px; opacity: .8; margin-top: 2px; }
+  .sync-btn { background: rgba(255,255,255,.18); border: none; border-radius: var(--radius-sm); padding: 7px 11px; color: #fff; font-size: 12px; font-family: inherit; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+  .sync-btn svg { width: 14px; height: 14px; }
+
+  /* CONTENT */
+  .content { flex: 1; padding: 12px; overflow-y: auto; padding-bottom: 80px; }
+
+  /* NAV */
+  .nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; background: var(--surface); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4,1fr); z-index: 100; }
+  .nb { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 4px 10px; border: none; background: none; cursor: pointer; color: var(--text2); font-size: 10px; font-family: inherit; font-weight: 600; transition: color .15s; }
+  .nb svg { width: 22px; height: 22px; }
+  .nb.on { color: var(--blue); }
+
+  /* SECTIONS */
+  .sec { display: none; } .sec.on { display: block; }
+
+  /* CARDS */
+  .card { background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); padding: 14px 16px; margin-bottom: 12px; box-shadow: var(--shadow); }
+  .card-title { font-size: 11px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 12px; }
+
+  /* STATS */
+  .sg { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; margin-bottom: 12px; }
+  .st { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; box-shadow: var(--shadow); }
+  .sl { font-size: 11px; color: var(--text2); font-weight: 600; margin-bottom: 4px; }
+  .sv { font-size: 18px; font-weight: 700; color: var(--text); }
+  .sv.blue { color: var(--blue); }
+  .sv.green { color: var(--green); }
+
+  /* ROWS */
+  .row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .row:last-child { border-bottom: none; }
+  .ico { width: 36px; height: 36px; border-radius: var(--radius-sm); background: var(--blue-light); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .ico svg { width: 18px; height: 18px; color: var(--blue); }
+  .rinfo { flex: 1; min-width: 0; }
+  .rname { font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rmeta { font-size: 11px; color: var(--text2); margin-top: 1px; }
+  .rright { text-align: right; flex-shrink: 0; }
+  .rprice { font-size: 13px; font-weight: 700; color: var(--text); }
+  .rprofit { font-size: 11px; color: var(--green); font-weight: 600; margin-top: 1px; }
+  .empty { font-size: 13px; color: var(--text3); text-align: center; padding: 24px 0; }
+
+  /* FORM */
+  .fl { font-size: 12px; color: var(--text2); font-weight: 600; margin-bottom: 5px; display: block; }
+  .fg { margin-bottom: 12px; position: relative; }
+  .fr { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  input, select { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-size: 14px; font-family: inherit; color: var(--text); background: var(--surface); outline: none; transition: border-color .15s; }
+  input:focus, select:focus { border-color: var(--blue); }
+  input[readonly] { background: var(--surface2); color: var(--text2); }
+  .pv-box { background: var(--green-light); border: 1px solid #A7F3D0; border-radius: var(--radius-sm); padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .pv-label { font-size: 12px; color: var(--green); font-weight: 600; }
+  .pv-val { font-size: 16px; font-weight: 700; color: var(--green); }
+  .btn { width: 100%; padding: 12px; border: none; border-radius: var(--radius-sm); font-size: 15px; font-weight: 700; font-family: inherit; cursor: pointer; transition: transform .1s, opacity .1s; }
+  .btn:active { transform: scale(.98); opacity: .9; }
+  .btn-primary { background: var(--blue); color: #fff; }
+  .btn-outline { background: none; color: var(--blue); border: 2px solid var(--blue); margin-top: 8px; }
+
+  /* AUTOCOMPLETE */
+  .ac-dropdown { background: var(--surface); border: 1.5px solid var(--blue); border-radius: var(--radius-sm); margin-top: 3px; overflow: hidden; display: none; box-shadow: var(--shadow-md); z-index: 50; }
+  .ac-dropdown.show { display: block; }
+  .ac-item { padding: 10px 12px; cursor: pointer; font-size: 13px; color: var(--text); border-bottom: 1px solid var(--border); transition: background .1s; }
+  .ac-item:last-child { border-bottom: none; }
+  .ac-item:hover, .ac-item:active { background: var(--blue-light); }
+  .ac-item strong { color: var(--blue); }
+  .ac-sub { font-size: 11px; color: var(--text2); margin-top: 1px; }
+
+  /* BADGE */
+  .badge { display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 20px; font-weight: 700; }
+  .badge-blue { background: var(--blue-light); color: var(--blue); }
+  .badge-green { background: var(--green-light); color: var(--green); }
+
+  /* USER SELECT */
+  .user-wrap { display: flex; gap: 6px; margin-bottom: 12px; }
+  .user-btn { flex: 1; padding: 8px 4px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); background: none; font-size: 12px; font-weight: 600; font-family: inherit; cursor: pointer; color: var(--text2); transition: all .15s; }
+  .user-btn.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+  /* TOAST */
+  .toast-wrap { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%); z-index: 200; pointer-events: none; }
+  .toast { background: #1F2937; color: #fff; padding: 10px 20px; border-radius: 20px; font-size: 13px; font-weight: 600; opacity: 0; transition: opacity .25s; white-space: nowrap; font-family: 'Nunito', sans-serif; }
+  .toast.show { opacity: 1; }
+
+  /* PRODUCT FORM */
+  .add-form { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+  .add-form.show { display: block; }
+
+  /* FIREBASE CONFIG BANNER */
+  .fb-banner { background: var(--amber-light); border: 1px solid #FDE68A; border-radius: var(--radius); padding: 12px 14px; margin-bottom: 12px; font-size: 12px; color: var(--amber); font-weight: 600; line-height: 1.5; }
+  .fb-banner code { background: #FEF3C7; padding: 1px 5px; border-radius: 4px; font-size: 11px; }
+
+  /* REPORT SELLER ROW */
+  .seller-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .seller-row:last-child { border-bottom: none; }
+  .seller-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .seller-stats { text-align: right; font-size: 12px; color: var(--text2); }
+  .seller-profit { color: var(--green); font-weight: 700; font-size: 13px; }
+
+  /* DELETE */
+  .del-btn { background: none; border: none; cursor: pointer; color: var(--text3); padding: 4px; border-radius: 4px; }
+  .del-btn:hover { color: var(--red); background: var(--red-light); }
+  .del-btn svg { width: 15px; height: 15px; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">АвтоАксессуары</div>
+      <div class="topbar-sub" id="today-label"></div>
+    </div>
+    <button class="sync-btn" onclick="syncAll()" id="sync-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 4v6h6M23 20v-6h-6"/><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4-4.64 4.36A9 9 0 0 1 3.51 15"/></svg>
+      Обновить
+    </button>
+  </div>
+
+  <div class="content">
+
+    <!-- HOME -->
+    <div class="sec on" id="s-home">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+        <span style="font-size:12px;color:var(--text2);font-weight:600;white-space:nowrap">Вы:</span>
+        <div class="user-wrap" style="margin:0;flex:1">
+          <button class="user-btn on" onclick="setUser('Продавец 1',this)">Продавец 1</button>
+          <button class="user-btn" onclick="setUser('Продавец 2',this)">Продавец 2</button>
+          <button class="user-btn" onclick="setUser('Менеджер',this)">Менеджер</button>
+        </div>
+      </div>
+      <div class="sg">
+        <div class="st"><div class="sl">Выручка сегодня</div><div class="sv blue" id="h-rev">—</div></div>
+        <div class="st"><div class="sl">Прибыль сегодня</div><div class="sv green" id="h-profit">—</div></div>
+        <div class="st"><div class="sl">Продаж</div><div class="sv" id="h-cnt">—</div></div>
+        <div class="st"><div class="sl">Маржа</div><div class="sv" id="h-margin">—</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Последние продажи</div>
+        <div id="recent-list"><div class="empty">Нет продаж</div></div>
+      </div>
+    </div>
+
+    <!-- SALE -->
+    <div class="sec" id="s-sale">
+      <div class="card">
+        <div class="card-title">Новая продажа</div>
+        <div class="fg">
+          <label class="fl">Наименование товара</label>
+          <input type="text" id="f-search" placeholder="Начните вводить название..." autocomplete="off" oninput="onSearch()" onfocus="onSearch()">
+          <div class="ac-dropdown" id="ac-list"></div>
+        </div>
+        <div class="fr">
+          <div class="fg">
+            <label class="fl">Количество</label>
+            <input type="number" id="f-qty" value="1" min="1" oninput="calcPreview()">
+          </div>
+          <div class="fg">
+            <label class="fl">Цена со скидкой</label>
+            <input type="number" id="f-disc" placeholder="необязательно" oninput="calcPreview()">
+          </div>
+        </div>
+        <div class="fr">
+          <div class="fg">
+            <label class="fl">Цена продажи</label>
+            <input type="number" id="f-price" readonly>
+          </div>
+          <div class="fg">
+            <label class="fl">Себестоимость</label>
+            <input type="number" id="f-cost" readonly>
+          </div>
+        </div>
+        <div class="pv-box">
+          <span class="pv-label">Прибыль с продажи</span>
+          <span class="pv-val" id="f-prev">0 сом</span>
+        </div>
+        <button class="btn btn-primary" onclick="addSale()">✓ Записать продажу</button>
+      </div>
+    </div>
+
+    <!-- REPORT -->
+    <div class="sec" id="s-rep">
+      <div class="card">
+        <div class="card-title">Дата отчёта</div>
+        <div class="fg" style="margin-bottom:0">
+          <input type="date" id="rep-date" onchange="changeReportDate()">
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title" id="rep-period-title">Итоги за сегодня</div>
+        <div class="sg" style="margin-bottom:0">
+          <div class="st"><div class="sl">Выручка</div><div class="sv blue" id="r-rev">—</div></div>
+          <div class="st"><div class="sl">Прибыль</div><div class="sv green" id="r-prof">—</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">По продавцам</div>
+        <div id="r-sellers"><div class="empty">Нет данных</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">По категориям</div>
+        <div id="r-cats"><div class="empty">Нет данных</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Все продажи</div>
+        <div id="r-all"><div class="empty">Нет продаж</div></div>
+      </div>
+    </div>
+
+    <!-- PRODUCTS -->
+    <div class="sec" id="s-prod">
+      <div class="card">
+        <div class="card-title">База товаров</div>
+        <div id="p-list"><div class="empty">Загрузка...</div></div>
+        <button class="btn btn-outline" onclick="toggleAddForm()">+ Добавить товар</button>
+        <div class="add-form" id="add-form">
+          <div class="fg"><label class="fl">Наименование</label><input type="text" id="np-name" placeholder="Название товара"></div>
+          <div class="fr">
+            <div class="fg"><label class="fl">Категория</label><input type="text" id="np-cat" placeholder="Электроника"></div>
+            <div class="fg"><label class="fl">Цена продажи</label><input type="number" id="np-price" placeholder="0"></div>
+          </div>
+          <div class="fg"><label class="fl">Себестоимость</label><input type="number" id="np-cost" placeholder="0"></div>
+          <button class="btn btn-primary" onclick="saveProduct()" style="margin-top:4px">Сохранить</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <nav class="nav">
+    <button class="nb on" onclick="goTab('home',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Главная
+    </button>
+    <button class="nb" onclick="goTab('sale',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      Продажа
+    </button>
+    <button class="nb" onclick="goTab('rep',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Отчёт
+    </button>
+    <button class="nb" onclick="goTab('prod',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      Товары
+    </button>
+  </nav>
+</div>
+
+<div class="toast-wrap"><div class="toast" id="toast"></div></div>
+
+<script>
+  const fmt = n => Math.round(n).toLocaleString('ru-RU') + ' сом';
+  const todayKey = () => new Date().toISOString().slice(0,10);
+
+  let products = [];
+  let sales = []; // today's sales
+  let reportSales = []; // sales for the selected report date
+  let reportDate = todayKey();
+  let selProduct = null;
+  let currentUser = 'Продавец 1';
+
+  // ── API ──────────────────────────────────────────────
+  async function loadProducts() {
+    try {
+      const r = await fetch('/api/products');
+      if (!r.ok) throw new Error(r.statusText);
+      products = await r.json();
+    } catch(e) {
+      console.error('loadProducts:', e);
+      document.getElementById('p-list').innerHTML = '<div class="empty">Ошибка загрузки товаров</div>';
+      return;
+    }
+    renderProducts();
+  }
+
+  async function loadTodaySales() {
+    try {
+      const r = await fetch('/api/sales?date=' + todayKey());
+      if (!r.ok) throw new Error(r.statusText);
+      sales = await r.json();
+    } catch(e) {
+      console.error('loadTodaySales:', e);
+    }
+    renderHome();
+  }
+
+  async function loadReportSales(date) {
+    try {
+      const r = await fetch('/api/sales?date=' + date);
+      if (!r.ok) throw new Error(r.statusText);
+      reportSales = await r.json();
+    } catch(e) {
+      console.error('loadReportSales:', e);
+      reportSales = [];
+    }
+    renderReport();
+  }
+
+  // ── NAVIGATION ──────────────────────────────────────
+  window.goTab = (name, btn) => {
+    document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+    document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+    document.getElementById('s-'+name).classList.add('on');
+    btn.classList.add('on');
+    if (name === 'rep') loadReportSales(reportDate);
+  };
+
+  window.setUser = (name, btn) => {
+    currentUser = name;
+    document.querySelectorAll('.user-btn').forEach(b=>b.classList.remove('on'));
+    btn.classList.add('on');
+  };
+
+  window.syncAll = async () => {
+    const btn = document.getElementById('sync-btn');
+    btn.style.opacity = '.6';
+    await Promise.all([loadProducts(), loadTodaySales()]);
+    btn.style.opacity = '1';
+    showToast('Данные обновлены');
+  };
+
+  // ── AUTOCOMPLETE ────────────────────────────────────
+  window.onSearch = () => {
+    const q = document.getElementById('f-search').value.trim().toLowerCase();
+    const list = document.getElementById('ac-list');
+    if (!q) { list.classList.remove('show'); return; }
+    const matches = products.filter(p => p.name.toLowerCase().includes(q)).slice(0,7);
+    if (!matches.length) { list.classList.remove('show'); return; }
+    list.innerHTML = matches.map(p => {
+      const hi = p.name.replace(new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<strong>$1</strong>');
+      return `<div class="ac-item" onclick="selectProduct(${p.id})">
+        ${hi}<div class="ac-sub">${p.cat} · ${fmt(p.price)}</div>
+      </div>`;
+    }).join('');
+    list.classList.add('show');
+  };
+
+  window.selectProduct = (id) => {
+    selProduct = products.find(p => p.id === id);
+    if (!selProduct) return;
+    document.getElementById('f-search').value = selProduct.name;
+    document.getElementById('f-price').value = selProduct.price;
+    document.getElementById('f-cost').value = selProduct.cost;
+    document.getElementById('f-disc').value = '';
+    document.getElementById('ac-list').classList.remove('show');
+    calcPreview();
+  };
+
+  window.calcPreview = () => {
+    if (!selProduct) return;
+    const qty = parseFloat(document.getElementById('f-qty').value)||1;
+    const disc = parseFloat(document.getElementById('f-disc').value)||0;
+    const sp = disc > 0 ? disc : selProduct.price;
+    document.getElementById('f-prev').textContent = fmt(qty*(sp-selProduct.cost));
+  };
+
+  // ── ADD SALE ────────────────────────────────────────
+  window.addSale = async () => {
+    if (!selProduct) { showToast('Выберите товар из списка'); return; }
+    const qty = parseFloat(document.getElementById('f-qty').value)||1;
+    const disc = parseFloat(document.getElementById('f-disc').value)||0;
+    const sp = disc > 0 ? disc : selProduct.price;
+    const profit = qty*(sp-selProduct.cost);
+    const r = await fetch('/api/sales', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        name: selProduct.name, cat: selProduct.cat,
+        qty, price: selProduct.price, salePrice: sp,
+        cost: selProduct.cost, profit, user: currentUser, ts: Date.now()
+      })
+    });
+    if (!r.ok) { showToast('Ошибка при записи'); return; }
+    const newSale = await r.json();
+    sales.unshift(newSale);
+    document.getElementById('f-search').value='';
+    document.getElementById('f-qty').value='1';
+    document.getElementById('f-disc').value='';
+    document.getElementById('f-price').value='';
+    document.getElementById('f-cost').value='';
+    document.getElementById('f-prev').textContent='0 сом';
+    selProduct = null;
+    renderHome();
+    showToast('Продажа записана!');
+  };
+
+  // ── DELETE SALE ─────────────────────────────────────
+  window.deleteSale = async (id) => {
+    if (!confirm('Удалить запись о продаже?')) return;
+    const r = await fetch('/api/sales?id=' + id, {method:'DELETE'});
+    if (!r.ok) { showToast('Ошибка при удалении'); return; }
+    reportSales = reportSales.filter(s => s.id !== id);
+    if (reportDate === todayKey()) {
+      sales = sales.filter(s => s.id !== id);
+      renderHome();
+    }
+    renderReport();
+    showToast('Запись удалена');
+  };
+
+  // ── RENDER HOME ─────────────────────────────────────
+  function renderHome() {
+    const rev = sales.reduce((a,s)=>a+s.qty*s.salePrice,0);
+    const prof = sales.reduce((a,s)=>a+s.profit,0);
+    const margin = rev>0 ? Math.round(prof/rev*100) : 0;
+    document.getElementById('h-rev').textContent = fmt(rev);
+    document.getElementById('h-profit').textContent = fmt(prof);
+    document.getElementById('h-cnt').textContent = sales.length;
+    document.getElementById('h-margin').textContent = margin+'%';
+    const el = document.getElementById('recent-list');
+    if (!sales.length) { el.innerHTML='<div class="empty">Нет продаж</div>'; return; }
+    el.innerHTML = [...sales].sort((a,b)=>b.ts-a.ts).slice(0,6).map(s=>`
+      <div class="row">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></div>
+        <div class="rinfo">
+          <div class="rname">${s.name}</div>
+          <div class="rmeta">${s.qty} шт · ${s.user} · ${new Date(s.ts).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</div>
+        </div>
+        <div class="rright">
+          <div class="rprice">${fmt(s.qty*s.salePrice)}</div>
+          <div class="rprofit">+${fmt(s.profit)}</div>
+        </div>
+      </div>`).join('');
+  }
+
+  // ── RENDER REPORT ───────────────────────────────────
+  function renderReport() {
+    const isRepToday = reportDate === todayKey();
+    document.getElementById('rep-period-title').textContent = isRepToday
+      ? 'Итоги за сегодня'
+      : 'Итоги за ' + new Date(reportDate+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
+    const rev = reportSales.reduce((a,s)=>a+s.qty*s.salePrice,0);
+    const prof = reportSales.reduce((a,s)=>a+s.profit,0);
+    document.getElementById('r-rev').textContent = fmt(rev);
+    document.getElementById('r-prof').textContent = fmt(prof);
+
+    const sellers = {};
+    reportSales.forEach(s=>{
+      if(!sellers[s.user]) sellers[s.user]={rev:0,prof:0,cnt:0};
+      sellers[s.user].rev += s.qty*s.salePrice;
+      sellers[s.user].prof += s.profit;
+      sellers[s.user].cnt++;
+    });
+    document.getElementById('r-sellers').innerHTML = Object.keys(sellers).length
+      ? Object.entries(sellers).map(([u,v])=>`
+          <div class="seller-row">
+            <div>
+              <div class="seller-name">${u}</div>
+              <div style="font-size:11px;color:var(--text2)">${v.cnt} продаж · выручка ${fmt(v.rev)}</div>
+            </div>
+            <div class="seller-profit">+${fmt(v.prof)}</div>
+          </div>`).join('')
+      : '<div class="empty">Нет данных</div>';
+
+    const cats = {};
+    reportSales.forEach(s=>{
+      if(!cats[s.cat]) cats[s.cat]={rev:0,prof:0};
+      cats[s.cat].rev += s.qty*s.salePrice;
+      cats[s.cat].prof += s.profit;
+    });
+    document.getElementById('r-cats').innerHTML = Object.keys(cats).length
+      ? Object.entries(cats).map(([c,v])=>`
+          <div class="row">
+            <div class="rinfo"><div class="rname">${c}</div></div>
+            <div class="rright">
+              <div class="rprice">${fmt(v.rev)}</div>
+              <div class="rprofit">+${fmt(v.prof)}</div>
+            </div>
+          </div>`).join('')
+      : '<div class="empty">Нет данных</div>';
+
+    document.getElementById('r-all').innerHTML = reportSales.length
+      ? [...reportSales].sort((a,b)=>b.ts-a.ts).map(s=>`
+          <div class="row">
+            <div class="rinfo">
+              <div class="rname">${s.name}</div>
+              <div class="rmeta">${s.user} · ${s.qty} шт · ${new Date(s.ts).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</div>
+            </div>
+            <div class="rright">
+              <div class="rprice">${fmt(s.qty*s.salePrice)}</div>
+              <div class="rprofit">+${fmt(s.profit)}</div>
+            </div>
+            <button class="del-btn" onclick="deleteSale(${s.id})" title="Удалить">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+            </button>
+          </div>`).join('')
+      : '<div class="empty">Нет продаж</div>';
+  }
+
+  // ── REPORT DATE ─────────────────────────────────────
+  window.changeReportDate = async () => {
+    const val = document.getElementById('rep-date').value;
+    reportDate = val || todayKey();
+    await loadReportSales(reportDate);
+  };
+
+  // ── RENDER PRODUCTS ─────────────────────────────────
+  window.renderProducts = () => {
+    if (!products.length) {
+      document.getElementById('p-list').innerHTML = '<div class="empty">Нет товаров</div>';
+      return;
+    }
+    document.getElementById('p-list').innerHTML = products.map(p=>`
+      <div class="row">
+        <div class="rinfo">
+          <div class="rname">${p.name}</div>
+          <div class="rmeta"><span class="badge badge-blue">${p.cat}</span></div>
+        </div>
+        <div class="rright">
+          <div class="rprice">${fmt(p.price)}</div>
+          <div style="font-size:11px;color:var(--text2)">себ. ${fmt(p.cost)}</div>
+        </div>
+        <button class="del-btn" onclick="deleteProduct(${p.id})" title="Удалить">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+        </button>
+      </div>`).join('');
+  };
+
+  window.deleteProduct = async (id) => {
+    if (!confirm('Удалить товар?')) return;
+    const r = await fetch('/api/products?id=' + id, {method:'DELETE'});
+    if (!r.ok) { showToast('Ошибка при удалении'); return; }
+    products = products.filter(p => p.id !== id);
+    renderProducts();
+    showToast('Товар удалён');
+  };
+
+  window.toggleAddForm = () => document.getElementById('add-form').classList.toggle('show');
+
+  window.saveProduct = async () => {
+    const n = document.getElementById('np-name').value.trim();
+    const c = document.getElementById('np-cat').value.trim();
+    const p = parseFloat(document.getElementById('np-price').value)||0;
+    const co = parseFloat(document.getElementById('np-cost').value)||0;
+    if (!n) { showToast('Введите название'); return; }
+    const r = await fetch('/api/products', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({name:n, cat:c||'Прочее', price:p, cost:co})
+    });
+    if (!r.ok) { showToast('Ошибка при сохранении'); return; }
+    const newProduct = await r.json();
+    products.push(newProduct);
+    renderProducts();
+    ['np-name','np-cat','np-price','np-cost'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('add-form').classList.remove('show');
+    showToast('Товар добавлен!');
+  };
+
+  // ── TOAST ────────────────────────────────────────────
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'), 2200);
+  }
+
+  // ── CLOSE AUTOCOMPLETE ON OUTSIDE CLICK ─────────────
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.fg')) document.getElementById('ac-list').classList.remove('show');
+  });
+
+  // ── DATE LABEL ───────────────────────────────────────
+  document.getElementById('today-label').textContent = new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
+
+  // ── INIT ─────────────────────────────────────────────
+  document.getElementById('rep-date').value = todayKey();
+  loadProducts();
+  loadTodaySales();
+</script>
+</body>
+</html>
